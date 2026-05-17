@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}All Admissions — MedCore HMS{% endblock %}
+{% block breadcrumb %}Admissions{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-heading">Admissions</h1>
+    <p class="page-subheading">Complete history of all patient admissions</p>
+  </div>
+  <a href="{{ url_for('add_admission') }}" class="btn-hms-primary">
+    <i class="bi bi-plus-lg"></i> New Admission
+  </a>
+</div>
+
+<div class="hms-card">
+  <div class="hms-card-header">
+    <h2 class="hms-card-title">
+      <i class="bi bi-clipboard2-pulse-fill"></i> Admission Records ({{ admissions|length }})
+    </h2>
+    <input class="search-input" id="tableSearch" type="search" placeholder="Search…" style="width:220px;" />
+  </div>
+  <div class="hms-table-wrapper">
+    <table class="hms-table">
+      <thead>
+        <tr>
+          <th>ID</th><th>Patient</th><th>Doctor</th><th>Room</th>
+          <th>Admitted</th><th>Discharged</th><th>Days</th><th>Status</th><th>Invoice</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in admissions %}
+        <tr>
+          <td style="color:var(--text-muted); font-size:12px;">#{{ a.admission_id }}</td>
+          <td class="fw-700">{{ a.patient_name }}</td>
+          <td>
+            <div style="font-size:13px;">Dr. {{ a.doctor_name }}</div>
+            <div style="font-size:11.5px; color:var(--text-muted);">{{ a.specialization }}</div>
+          </td>
+          <td>
+            <div class="fw-700">{{ a.room_number }}</div>
+            <span class="room-pill room-{{ a.room_type|lower }}">{{ a.room_type }}</span>
+          </td>
+          <td style="font-size:12.5px;">{{ a.admission_date.strftime('%d %b %Y') if a.admission_date else '—' }}</td>
+          <td style="font-size:12.5px; color:var(--text-muted);">
+            {{ a.discharge_date.strftime('%d %b %Y') if a.discharge_date else '—' }}
+          </td>
+          <td>
+            <span style="background:#EFF6FF;color:var(--primary);padding:2px 9px;border-radius:20px;font-size:12px;font-weight:700;">
+              {{ a.days_admitted or 0 }}d
+            </span>
+          </td>
+          <td>
+            {% if a.status == 'Active' %}
+              <span class="badge-status badge-active">Active</span>
+            {% else %}
+              <span class="badge-status badge-discharged">Discharged</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if a.status == 'Discharged' %}
+              <a href="{{ url_for('billing_invoice', admission_id=a.admission_id) }}" class="btn-hms-outline" style="padding:6px 12px; font-size:12px;">
+                <i class="bi bi-receipt"></i> Invoice
+              </a>
+            {% else %}
+              <form method="POST" action="{{ url_for('discharge_patient', admission_id=a.admission_id) }}" style="display:inline;">
+                <input type="hidden" name="discharge_date" value="{{ '' }}" />
+                <button type="submit" class="btn-hms-danger btn-discharge" data-patient="{{ a.patient_name }}"
+                        style="font-size:12px; padding:6px 12px;">
+                  <i class="bi bi-box-arrow-right"></i> Discharge
+                </button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="9" class="text-center py-4" style="color:var(--text-muted);">
+            No admissions recorded yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

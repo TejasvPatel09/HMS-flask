@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Rooms — MedCore HMS{% endblock %}
+{% block breadcrumb %}Rooms{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-heading">Room Management</h1>
+    <p class="page-subheading">Real-time availability of all hospital rooms</p>
+  </div>
+</div>
+
+<!-- Summary pills -->
+<div class="d-flex gap-3 mb-4 flex-wrap">
+  {% set counts = {'General':0,'ICU':0,'Private':0,'VIP':0} %}
+  {% for r in rooms %}{% set _ = counts.update({r.room_type: counts[r.room_type]+1}) %}{% endfor %}
+  {% for rtype, cnt in counts.items() %}
+  <div style="background:var(--card-bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 18px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);">
+    <span class="room-pill room-{{ rtype|lower }}">{{ rtype }}</span>
+    <span class="fw-700">{{ cnt }} rooms</span>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="hms-card">
+  <div class="hms-card-header">
+    <h2 class="hms-card-title"><i class="bi bi-building-fill"></i> All Rooms ({{ rooms|length }})</h2>
+    <input class="search-input" id="tableSearch" type="search" placeholder="Search rooms…" style="width:200px;" />
+  </div>
+  <div class="hms-table-wrapper">
+    <table class="hms-table">
+      <thead>
+        <tr><th>Room No.</th><th>Type</th><th>Floor</th><th>Daily Rate</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for r in rooms %}
+        <tr>
+          <td class="fw-700" style="font-size:15px; letter-spacing:-.3px;">{{ r.room_number }}</td>
+          <td><span class="room-pill room-{{ r.room_type|lower }}">{{ r.room_type }}</span></td>
+          <td>Floor {{ r.floor }}</td>
+          <td class="fw-700" style="color:var(--teal);">₹{{ '{:,.0f}'.format(r.daily_rate) }}<span style="font-weight:400;color:var(--text-muted); font-size:11px;">/day</span></td>
+          <td>
+            {% if r.status == 'Available' %}
+              <span class="badge-status badge-available">Available</span>
+            {% elif r.status == 'Occupied' %}
+              <span class="badge-status badge-occupied">Occupied</span>
+            {% else %}
+              <span class="badge-status badge-maintenance">Maintenance</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Doctors — MedCore HMS{% endblock %}
+{% block breadcrumb %}Doctors{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-heading">Medical Staff</h1>
+    <p class="page-subheading">All registered doctors and their availability</p>
+  </div>
+  <a href="{{ url_for('add_doctor') }}" class="btn-hms-primary">
+    <i class="bi bi-plus-circle-fill"></i> Add Doctor
+  </a>
+</div>
+
+<div class="hms-card">
+  <div class="hms-card-header">
+    <h2 class="hms-card-title"><i class="bi bi-person-badge-fill"></i> Doctors ({{ doctors|length }})</h2>
+    <input class="search-input" id="tableSearch" type="search" placeholder="Search doctors…" style="width:220px;" />
+  </div>
+  <div class="hms-table-wrapper">
+    <table class="hms-table">
+      <thead>
+        <tr>
+          <th>ID</th><th>Doctor</th><th>Specialization</th>
+          <th>Qualification</th><th>Contact</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in doctors %}
+        <tr>
+          <td style="color:var(--text-muted); font-size:12px;">#{{ d.doctor_id }}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="avatar-circle avatar-teal" style="font-size:11px;">{{ d.first_name[0] }}</div>
+              <div>
+                <div class="fw-700">Dr. {{ d.first_name }} {{ d.last_name }}</div>
+                <div style="font-size:11.5px; color:var(--text-muted);">{{ d.email or '—' }}</div>
+              </div>
+            </div>
+          </td>
+          <td class="fw-700" style="color:var(--primary);">{{ d.specialization }}</td>
+          <td style="font-size:12.5px; color:var(--text-muted);">{{ d.qualification or '—' }}</td>
+          <td>{{ d.contact }}</td>
+          <td>
+            {% if d.availability_status == 'Available' %}
+              <span class="badge-status badge-available">Available</span>
+            {% elif d.availability_status == 'On Leave' %}
+              <span class="badge-status badge-on-leave">On Leave</span>
+            {% else %}
+              <span class="badge-status badge-unavailable">Unavailable</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="text-center py-4" style="color:var(--text-muted);">
+            No doctors registered yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

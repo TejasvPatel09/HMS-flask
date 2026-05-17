@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — MedCore HMS{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- ── Stat Cards ──────────────────────────────────────────── -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-2">
+    <a href="{{ url_for('patients_list') }}" class="stat-card">
+      <div class="stat-icon blue"><i class="bi bi-person-heart"></i></div>
+      <div>
+        <div class="stat-value" data-target="{{ stats.total_patients }}">{{ stats.total_patients }}</div>
+        <div class="stat-label">Total Patients</div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6 col-lg-2">
+    <a href="{{ url_for('admissions_list') }}" class="stat-card">
+      <div class="stat-icon teal"><i class="bi bi-clipboard2-pulse-fill"></i></div>
+      <div>
+        <div class="stat-value" data-target="{{ stats.active_admissions }}">{{ stats.active_admissions }}</div>
+        <div class="stat-label">Active Admissions</div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6 col-lg-2">
+    <div class="stat-card">
+      <div class="stat-icon green"><i class="bi bi-door-open-fill"></i></div>
+      <div>
+        <div class="stat-value" data-target="{{ stats.available_rooms }}">{{ stats.available_rooms }}</div>
+        <div class="stat-label">Rooms Available</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-2">
+    <div class="stat-card">
+      <div class="stat-icon red"><i class="bi bi-door-closed-fill"></i></div>
+      <div>
+        <div class="stat-value" data-target="{{ stats.occupied_rooms }}">{{ stats.occupied_rooms }}</div>
+        <div class="stat-label">Rooms Occupied</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-2">
+    <a href="{{ url_for('doctors_list') }}" class="stat-card">
+      <div class="stat-icon purple"><i class="bi bi-person-badge-fill"></i></div>
+      <div>
+        <div class="stat-value" data-target="{{ stats.total_doctors }}">{{ stats.total_doctors }}</div>
+        <div class="stat-label">Doctors</div>
+      </div>
+    </a>
+  </div>
+  <div class="col-6 col-lg-2">
+    <div class="stat-card">
+      <div class="stat-icon orange"><i class="bi bi-cash-stack"></i></div>
+      <div>
+        <div class="stat-value">₹{{ '{:,.0f}'.format(stats.total_revenue) }}</div>
+        <div class="stat-label">Revenue Collected</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Active Admissions Table ─────────────────────────────── -->
+<div class="hms-card">
+  <div class="hms-card-header">
+    <h2 class="hms-card-title">
+      <i class="bi bi-activity"></i> Active Admissions
+      <span class="badge bg-primary ms-2" style="font-size:11px; border-radius:20px;">
+        {{ admissions|length }}
+      </span>
+    </h2>
+    <div class="d-flex gap-2 flex-wrap">
+      <input class="search-input" id="tableSearch" type="search" placeholder="Search patients…" style="width:200px;" />
+      <a href="{{ url_for('add_admission') }}" class="btn-hms-primary">
+        <i class="bi bi-plus-lg"></i> Admit Patient
+      </a>
+    </div>
+  </div>
+
+  {% if admissions %}
+  <div class="hms-table-wrapper">
+    <table class="hms-table">
+      <thead>
+        <tr>
+          <th>Patient</th>
+          <th>Attending Doctor</th>
+          <th>Room</th>
+          <th>Admitted</th>
+          <th>Days</th>
+          <th>Est. Charges</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for adm in admissions %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="avatar-circle avatar-blue" style="font-size:11px;">
+                {{ adm.patient_name[0] }}
+              </div>
+              <div>
+                <div class="fw-700" style="font-size:13.5px;">{{ adm.patient_name }}</div>
+                <div style="font-size:11.5px; color:var(--text-muted);">
+                  {{ adm.gender }} &nbsp;·&nbsp;
+                  <span style="background:#EFF6FF;color:#1D4ED8;padding:1px 6px;border-radius:4px;font-weight:600;">
+                    {{ adm.blood_group or '—' }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="fw-700" style="font-size:13.5px;">Dr. {{ adm.doctor_name }}</div>
+            <div style="font-size:11.5px; color:var(--text-muted);">{{ adm.specialization }}</div>
+          </td>
+          <td>
+            <div class="fw-700">{{ adm.room_number }}</div>
+            <span class="room-pill room-{{ adm.room_type | lower }}">{{ adm.room_type }}</span>
+          </td>
+          <td style="color:var(--text-muted);">
+            {{ adm.admission_date.strftime('%d %b %Y') if adm.admission_date else '—' }}
+          </td>
+          <td>
+            <span style="background:#EFF6FF;color:var(--primary);padding:3px 10px;border-radius:20px;font-weight:700;font-size:12px;">
+              {{ adm.days_admitted or 0 }} day{{ 's' if adm.days_admitted != 1 }}
+            </span>
+          </td>
+          <td class="fw-700" style="color:var(--teal);">
+            ₹{{ '{:,.0f}'.format((adm.days_admitted or 1) * adm.daily_rate) }}
+          </td>
+          <td>
+            <form method="POST"
+                  action="{{ url_for('discharge_patient', admission_id=adm.admission_id) }}"
+                  style="display:inline;">
+              <input type="hidden" name="discharge_date"
+                     value="{{ adm.admission_date.strftime('%Y-%m-%d') if adm.admission_date else '' }}" />
+              <button type="submit"
+                      class="btn-hms-danger btn-discharge"
+                      data-patient="{{ adm.patient_name }}">
+                <i class="bi bi-box-arrow-right"></i> Discharge
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="text-center py-5">
+    <i class="bi bi-clipboard2-x" style="font-size:48px; color:var(--border);"></i>
+    <p style="color:var(--text-muted); margin-top:12px;">No active admissions right now.</p>
+    <a href="{{ url_for('add_admission') }}" class="btn-hms-primary mt-2">
+      <i class="bi bi-plus-lg"></i> Admit First Patient
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

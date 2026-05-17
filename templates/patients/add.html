@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Register Patient — MedCore HMS{% endblock %}
+{% block breadcrumb %}Patients › Register New{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-heading">Register New Patient</h1>
+    <p class="page-subheading">Fill in the details to add a patient to the system</p>
+  </div>
+  <a href="{{ url_for('patients_list') }}" class="btn-hms-outline">
+    <i class="bi bi-arrow-left"></i> Back to Patients
+  </a>
+</div>
+
+<div class="row g-4">
+  <!-- Form -->
+  <div class="col-lg-8">
+    <form method="POST" action="{{ url_for('add_patient') }}">
+      <!-- Personal Info -->
+      <div class="hms-card mb-4">
+        <div class="hms-card-header">
+          <h2 class="hms-card-title"><i class="bi bi-person-fill"></i> Personal Information</h2>
+        </div>
+        <div class="hms-card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="hms-form-label" for="first_name">First Name <span style="color:#E11D48;">*</span></label>
+              <input class="hms-form-control" type="text" id="first_name" name="first_name" placeholder="e.g. Ravi" required />
+            </div>
+            <div class="col-md-6">
+              <label class="hms-form-label" for="last_name">Last Name <span style="color:#E11D48;">*</span></label>
+              <input class="hms-form-control" type="text" id="last_name" name="last_name" placeholder="e.g. Verma" required />
+            </div>
+            <div class="col-md-6">
+              <label class="hms-form-label" for="date_of_birth">Date of Birth <span style="color:#E11D48;">*</span></label>
+              <input class="hms-form-control" type="date" id="date_of_birth" name="date_of_birth" required />
+            </div>
+            <div class="col-md-3">
+              <label class="hms-form-label" for="gender">Gender <span style="color:#E11D48;">*</span></label>
+              <select class="hms-form-control" id="gender" name="gender" required>
+                <option value="">Select…</option>
+                <option>Male</option>
+                <option>Female</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="hms-form-label" for="blood_group">Blood Group</label>
+              <select class="hms-form-control" id="blood_group" name="blood_group">
+                <option value="">Unknown</option>
+                <option>A+</option><option>A-</option>
+                <option>B+</option><option>B-</option>
+                <option>AB+</option><option>AB-</option>
+                <option>O+</option><option>O-</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="hms-form-label" for="contact">Phone Number <span style="color:#E11D48;">*</span></label>
+              <input class="hms-form-control" type="tel" id="contact" name="contact" placeholder="10-digit mobile" required />
+            </div>
+            <div class="col-md-6">
+              <label class="hms-form-label" for="email">Email Address</label>
+              <input class="hms-form-control" type="email" id="email" name="email" placeholder="patient@email.com" />
+            </div>
+            <div class="col-12">
+              <label class="hms-form-label" for="address">Home Address</label>
+              <textarea class="hms-form-control" id="address" name="address" rows="2" placeholder="Full residential address…"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Emergency & Medical -->
+      <div class="hms-card mb-4">
+        <div class="hms-card-header">
+          <h2 class="hms-card-title"><i class="bi bi-heart-pulse-fill"></i> Emergency & Medical Info</h2>
+        </div>
+        <div class="hms-card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="hms-form-label" for="emergency_contact_name">Emergency Contact Name</label>
+              <input class="hms-form-control" type="text" id="emergency_contact_name" name="emergency_contact_name" placeholder="Full name" />
+            </div>
+            <div class="col-md-6">
+              <label class="hms-form-label" for="emergency_contact_phone">Emergency Contact Phone</label>
+              <input class="hms-form-control" type="tel" id="emergency_contact_phone" name="emergency_contact_phone" placeholder="10-digit mobile" />
+            </div>
+            <div class="col-12">
+              <label class="hms-form-label" for="medical_history">Medical History</label>
+              <textarea class="hms-form-control" id="medical_history" name="medical_history" rows="3"
+                        placeholder="Known conditions, allergies, past surgeries, current medications…"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-3">
+        <button type="submit" class="btn-hms-primary">
+          <i class="bi bi-person-check-fill"></i> Register Patient
+        </button>
+        <a href="{{ url_for('patients_list') }}" class="btn-hms-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Tips panel -->
+  <div class="col-lg-4">
+    <div class="hms-card">
+      <div class="hms-card-header">
+        <h2 class="hms-card-title"><i class="bi bi-info-circle-fill"></i> Quick Tips</h2>
+      </div>
+      <div class="hms-card-body">
+        <ul style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:14px;">
+          <li style="display:flex; gap:10px;">
+            <i class="bi bi-check-circle-fill" style="color:var(--teal); font-size:16px; flex-shrink:0; margin-top:2px;"></i>
+            <span style="font-size:13px; color:var(--text-muted);">Fields marked with <strong style="color:#E11D48;">*</strong> are required before saving.</span>
+          </li>
+          <li style="display:flex; gap:10px;">
+            <i class="bi bi-check-circle-fill" style="color:var(--teal); font-size:16px; flex-shrink:0; margin-top:2px;"></i>
+            <span style="font-size:13px; color:var(--text-muted);">Patient age is automatically calculated from the date of birth.</span>
+          </li>
+          <li style="display:flex; gap:10px;">
+            <i class="bi bi-check-circle-fill" style="color:var(--teal); font-size:16px; flex-shrink:0; margin-top:2px;"></i>
+            <span style="font-size:13px; color:var(--text-muted);">After registration, go to <strong>New Admission</strong> to assign a doctor and room.</span>
+          </li>
+          <li style="display:flex; gap:10px;">
+            <i class="bi bi-check-circle-fill" style="color:var(--teal); font-size:16px; flex-shrink:0; margin-top:2px;"></i>
+            <span style="font-size:13px; color:var(--text-muted);">Medical history helps the attending doctor provide better care.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

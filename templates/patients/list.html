@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Patients — MedCore HMS{% endblock %}
+{% block breadcrumb %}Patients{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-heading">Patient Registry</h1>
+    <p class="page-subheading">Manage and view all registered patients</p>
+  </div>
+  <a href="{{ url_for('add_patient') }}" class="btn-hms-primary">
+    <i class="bi bi-person-plus-fill"></i> Register Patient
+  </a>
+</div>
+
+<div class="hms-card">
+  <div class="hms-card-header">
+    <h2 class="hms-card-title"><i class="bi bi-person-heart"></i> All Patients ({{ patients|length }})</h2>
+    <input class="search-input" id="tableSearch" type="search" placeholder="Search…" style="width:220px;" />
+  </div>
+  <div class="hms-table-wrapper">
+    <table class="hms-table">
+      <thead>
+        <tr>
+          <th>ID</th><th>Patient</th><th>Age / Gender</th><th>Blood</th>
+          <th>Contact</th><th>Emergency Contact</th><th>Medical History</th><th>Registered</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in patients %}
+        <tr>
+          <td style="color:var(--text-muted); font-size:12px;">#{{ p.patient_id }}</td>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <div class="avatar-circle avatar-blue" style="font-size:11px;">{{ p.first_name[0] }}</div>
+              <div>
+                <div class="fw-700">{{ p.first_name }} {{ p.last_name }}</div>
+                <div style="font-size:11.5px; color:var(--text-muted);">{{ p.email or '—' }}</div>
+              </div>
+            </div>
+          </td>
+          <td>{{ p.age }} yrs &nbsp;·&nbsp; {{ p.gender }}</td>
+          <td>
+            {% if p.blood_group %}
+              <span style="background:#FEE2E2;color:#B91C1C;padding:2px 8px;border-radius:6px;font-weight:700;font-size:12px;">
+                {{ p.blood_group }}
+              </span>
+            {% else %}—{% endif %}
+          </td>
+          <td>{{ p.contact }}</td>
+          <td>
+            {% if p.emergency_contact_name %}
+              <div class="fw-700" style="font-size:12.5px;">{{ p.emergency_contact_name }}</div>
+              <div style="font-size:11.5px; color:var(--text-muted);">{{ p.emergency_contact_phone }}</div>
+            {% else %}—{% endif %}
+          </td>
+          <td style="max-width:180px; font-size:12.5px; color:var(--text-muted);">
+            {{ (p.medical_history or '—')[:60] }}{% if p.medical_history and p.medical_history|length > 60 %}…{% endif %}
+          </td>
+          <td style="color:var(--text-muted); font-size:12px;">
+            {{ p.created_at.strftime('%d %b %Y') if p.created_at else '—' }}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="text-center py-4" style="color:var(--text-muted);">
+            No patients registered yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

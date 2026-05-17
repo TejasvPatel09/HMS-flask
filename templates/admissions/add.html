@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}New Admission — MedCore HMS{% endblock %}
+{% block breadcrumb %}Admissions › New Admission{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-heading">Admit Patient</h1>
+    <p class="page-subheading">Assign a patient to a doctor and an available room</p>
+  </div>
+  <a href="{{ url_for('admissions_list') }}" class="btn-hms-outline">
+    <i class="bi bi-arrow-left"></i> Back
+  </a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <form method="POST" action="{{ url_for('add_admission') }}">
+      <div class="hms-card mb-4">
+        <div class="hms-card-header">
+          <h2 class="hms-card-title"><i class="bi bi-clipboard2-plus-fill"></i> Admission Details</h2>
+        </div>
+        <div class="hms-card-body">
+          <div class="row g-3">
+            <!-- Patient -->
+            <div class="col-12">
+              <label class="hms-form-label" for="patient_id">Select Patient <span style="color:#E11D48;">*</span></label>
+              <select class="hms-form-control" id="patient_id" name="patient_id" required>
+                <option value="">— Choose a registered patient —</option>
+                {% for p in patients %}
+                <option value="{{ p.patient_id }}">
+                  #{{ p.patient_id }} — {{ p.first_name }} {{ p.last_name }}
+                </option>
+                {% endfor %}
+              </select>
+              {% if not patients %}
+              <p style="color:#E11D48; font-size:12px; margin-top:6px;">
+                <i class="bi bi-exclamation-circle"></i>
+                No patients registered.
+                <a href="{{ url_for('add_patient') }}">Register one first →</a>
+              </p>
+              {% endif %}
+            </div>
+
+            <!-- Doctor -->
+            <div class="col-md-6">
+              <label class="hms-form-label" for="doctor_id">Attending Doctor <span style="color:#E11D48;">*</span></label>
+              <select class="hms-form-control" id="doctor_id" name="doctor_id" required>
+                <option value="">— Select available doctor —</option>
+                {% for d in doctors %}
+                <option value="{{ d.doctor_id }}">
+                  Dr. {{ d.first_name }} {{ d.last_name }} · {{ d.specialization }}
+                </option>
+                {% endfor %}
+              </select>
+              {% if not doctors %}
+              <p style="color:#D97706; font-size:12px; margin-top:6px;">
+                <i class="bi bi-exclamation-circle"></i> No available doctors right now.
+              </p>
+              {% endif %}
+            </div>
+
+            <!-- Admission Date -->
+            <div class="col-md-6">
+              <label class="hms-form-label" for="admission_date">Admission Date <span style="color:#E11D48;">*</span></label>
+              <input class="hms-form-control" type="date" id="admission_date" name="admission_date"
+                     data-today required />
+            </div>
+
+            <!-- Room -->
+            <div class="col-12">
+              <label class="hms-form-label" for="room_number">Assign Room <span style="color:#E11D48;">*</span></label>
+              <select class="hms-form-control" id="room_number" name="room_number" required>
+                <option value="">— Select an available room —</option>
+                {% for r in rooms %}
+                <option value="{{ r.room_number }}"
+                        data-rate="{{ r.daily_rate }}"
+                        data-type="{{ r.room_type }}">
+                  Room {{ r.room_number }} — {{ r.room_type }} (Floor {{ r.floor }}) — ₹{{ '{:,.0f}'.format(r.daily_rate) }}/day
+                </option>
+                {% endfor %}
+              </select>
+              {% if not rooms %}
+              <p style="color:#E11D48; font-size:12px; margin-top:6px;">
+                <i class="bi bi-exclamation-circle"></i> No rooms are currently available.
+              </p>
+              {% endif %}
+
+              <!-- Rate preview -->
+              <div id="rateDisplay" style="display:none; margin-top:10px; padding:10px 14px;
+                   background:var(--teal-light); border:1px solid #99F6E4;
+                   border-radius:var(--radius-sm); font-size:13px;">
+                <i class="bi bi-info-circle" style="color:var(--teal);"></i>
+                <strong style="color:var(--teal);">Daily Rate:</strong>
+                <span id="rateValue"></span>
+              </div>
+            </div>
+
+            <!-- Notes -->
+            <div class="col-12">
+              <label class="hms-form-label" for="notes">Admission Notes</label>
+              <textarea class="hms-form-control" id="notes" name="notes" rows="3"
+                        placeholder="Reason for admission, initial observations…"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex gap-3">
+        <button type="submit" class="btn-hms-teal">
+          <i class="bi bi-clipboard2-check-fill"></i> Confirm Admission
+        </button>
+        <a href="{{ url_for('dashboard') }}" class="btn-hms-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Info panel -->
+  <div class="col-lg-4">
+    <div class="hms-card">
+      <div class="hms-card-header">
+        <h2 class="hms-card-title"><i class="bi bi-lightbulb-fill" style="color:#F59E0B;"></i> How it works</h2>
+      </div>
+      <div class="hms-card-body">
+        <div style="display:flex;flex-direction:column;gap:16px;">
+          {% for step, icon, text in [
+            ('1','person-heart','Select the patient from the dropdown. Only registered patients appear here.'),
+            ('2','person-badge-fill','Pick an available doctor. Doctors on leave are excluded automatically.'),
+            ('3','building-fill','Choose a room — the dropdown shows only Available rooms with live rates.'),
+            ('4','clipboard2-check-fill','On submit, the room status is automatically set to Occupied via a database trigger.')
+          ] %}
+          <div style="display:flex;gap:12px;align-items:flex-start;">
+            <div style="width:26px;height:26px;border-radius:50%;background:var(--primary);
+                        color:#fff;font-size:12px;font-weight:700;display:flex;
+                        align-items:center;justify-content:center;flex-shrink:0;">{{ step }}</div>
+            <p style="font-size:13px;color:var(--text-muted);margin:0;line-height:1.5;">{{ text }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
